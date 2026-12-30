@@ -1,0 +1,36 @@
+name: Publish INART preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'preview.sha256'
+      - '.github/workflows/preview.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify and extract the static website
+        run: |
+          cat preview.zip.001 preview.zip.002 preview.zip.003 preview.zip.004 > preview.zip
+          sha256sum --check preview.sha256
+          unzip -q preview.zip -d public
+          test -f public/index.html
+          test -f public/products/index.html
+          test -f public/custom/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
