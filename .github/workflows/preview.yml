@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'preview.sha256'
+      - 'website.sha256'
       - '.github/workflows/preview.yml'
 permissions:
   contents: read
@@ -26,7 +27,10 @@ jobs:
         run: |
           cat preview.zip.001 preview.zip.002 preview.zip.003 preview.zip.004 > preview.zip
           sha256sum --check preview.sha256
-          unzip -q preview.zip -d public
+          sha256sum --check website.sha256
+          unzip -q preview.zip 'assets/*' -d public
+          unzip -q website.zip -d public
+          test -f public/brand/design.js
           test -f public/index.html
           test -f public/products/index.html
           test -f public/custom/index.html
